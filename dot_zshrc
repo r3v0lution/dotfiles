@@ -1,0 +1,74 @@
+# Shared zsh config (Ubuntu, CachyOS). Machine-only settings go in ~/.zshrc.local.
+
+typeset -U path
+path=("$HOME/.local/bin" $path)
+[[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+
+export EDITOR=nvim VISUAL=nvim
+
+# ----- History -----
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space
+
+# ----- Oh My Zsh (Starship draws the prompt, so no theme) -----
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""
+zstyle ':omz:update' mode disabled          # chezmoi keeps it updated
+fpath+=("$ZSH/custom/plugins/zsh-completions/src")
+plugins=(git git-extras colored-man-pages command-not-found zsh-autosuggestions zsh-syntax-highlighting)
+[[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
+
+# ----- Tools -----
+(( $+commands[fzf] ))     && source <(fzf --zsh 2>/dev/null)
+(( $+commands[zoxide] ))  && eval "$(zoxide init zsh)"          # z <dir>
+(( $+commands[thefuck] )) && eval "$(thefuck --alias 2>/dev/null)"
+
+# ----- Aliases -----
+if (( $+commands[eza] )); then
+    alias ls='eza --color=always --long --icons=always --no-time'
+    alias la='ls --all'
+    alias lt='eza --tree --level=2 --icons=always'
+fi
+alias vim='nvim'
+alias lg='lazygit'
+alias zshconfig='chezmoi edit --apply ~/.zshrc'
+alias ohmyzsh='nvim ~/.oh-my-zsh'
+
+# ----- Dotfile sync -----
+alias dotup='chezmoi update'                # pull from GitHub and apply
+
+# Copy local edits into the repo, show them, then commit and push.
+dotsync() {
+    local src f
+    src="$(chezmoi source-path)" || return
+    chezmoi re-add || return
+    for f in ~/.config/nvim/lazy-lock.json ~/.config/nvim/lazyvim.json; do
+        [[ -f $f ]] && chezmoi add "$f"
+    done
+    git -C "$src" add -A || return
+    if ! git -C "$src" diff --cached --quiet; then
+        git -C "$src" diff --cached
+        read -q "?Commit and push these changes? Check for secrets. [y/N] " || { echo; return 1; }
+        echo
+        git -C "$src" commit -m "${1:-Update from ${HOST}}" || return
+    fi
+    git -C "$src" pull --rebase && git -C "$src" push
+}
+
+# ----- Prompt -----
+if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+
+    # Transient prompt: shrink finished prompts to a single arrow.
+    _df_prompt=$PROMPT
+    _df_rprompt=$RPROMPT
+    _df_restore_prompt() { PROMPT=$_df_prompt; RPROMPT=$_df_rprompt }
+    _df_shrink_prompt() { PROMPT='%F{76}❯%f '; RPROMPT=''; zle .reset-prompt }
+    autoload -Uz add-zsh-hook add-zle-hook-widget
+    add-zsh-hook precmd _df_restore_prompt
+    add-zle-hook-widget line-finish _df_shrink_prompt
+fi
+
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

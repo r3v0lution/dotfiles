@@ -1,27 +1,78 @@
-# .dotfiles repo
+# dotfiles
 
-## Installs list of predetermined packages
- `sudo apt install \
-	zsh \
-	git \
-	neovim \
-	stow \
-	fzf \
-	ripgrep \
-	bat \`
+One setup for Ubuntu, CachyOS and Windows PowerShell 7, managed with
+[chezmoi](https://www.chezmoi.io/): Starship prompt, zsh or PowerShell with
+matching aliases, and LazyVim.
 
-## Stows dotfiles containing package configs
-`stow nvim
-stow zsh
-stow p10k`
+## Install on a new machine
 
-## Adds zsh to login shells & changes default shell
-`command -v zsh | sudo tee -a /etc/shells`
-`sudo chsh -s $(which zsh) $USER`
+During setup you are asked whether the machine is a headless server.
 
-## Install neovim plugins
-`nvim --headless +PlugInstall +qall`
+### Ubuntu / CachyOS
 
+```sh
+# Ubuntu: sudo apt update && sudo apt install -y curl git
+# CachyOS: sudo pacman -Syu --needed curl git
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin" init --apply r3v0lution
+```
 
-## Issues
+Then log out and back in.
 
+### Windows (PowerShell)
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+winget install --id Git.Git -e
+winget install --id twpayne.chezmoi -e
+# open a new window, then:
+chezmoi init --apply r3v0lution
+```
+
+Open **PowerShell 7** (not "Windows PowerShell") afterwards.
+
+`init r3v0lution` means `github.com/r3v0lution/dotfiles`. For any other repo name,
+pass the full clone URL instead.
+
+### Font
+
+Set your terminal's font to **JetBrainsMono Nerd Font** (Windows Terminal:
+Settings > Defaults > Appearance). Over SSH the font comes from the machine you are
+sitting at, so servers need none.
+
+### Neovim
+
+Run `nvim` once and let it download plugins, then run `:checkhealth lazyvim`.
+
+## Everyday use
+
+| Command | What it does |
+|---|---|
+| `dotup` | Pull the latest from GitHub and apply it |
+| `chezmoi edit --apply <file>` | Edit a managed file and apply it |
+| `chezmoi add <file>` | Start tracking another file |
+| `dotsync "message"` | Collect local edits, show the diff, commit and push |
+
+Run `dotup` before you start editing, so two machines don't drift apart.
+
+**This repo is public.** Never add keys, tokens, `.env` files or anything with
+internal addresses you don't want published. Read the diff `dotsync` shows you.
+
+Pushing needs GitHub access on that machine (an SSH key or `gh auth login`).
+
+## Machine-only settings (never synced)
+
+- zsh: `~/.zshrc.local`
+- PowerShell: `~/.config/powershell/local.ps1`
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `dot_zshrc` | zsh config |
+| `dot_config/powershell/profile.ps1` | PowerShell profile |
+| `dot_config/starship.toml` | Prompt, shared by both shells |
+| `dot_config/nvim/` | LazyVim |
+| `.chezmoiscripts/` | Backup, package install and Windows linking |
+| `.chezmoiexternal.toml` | Oh My Zsh and zsh plugins |
+
+Replaced configs are moved to `~/.dotfiles-backup/` on first run.

@@ -1,0 +1,104 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Recreation of the old Powerlevel10k "rainbow" two-line prompt.
+# Colors are fixed hex values so every terminal shows the same thing.
+
+add_newline = true
+palette = "rainbow"
+
+format = """
+[╭─](fg:frame)\
+[](fg:white)\
+$os\
+$directory\
+$git_branch\
+$git_status\
+[▓▒░](fg:prev_bg)\
+$fill\
+[░▒▓](fg:base)[ ](bg:base)\
+$status\
+$cmd_duration\
+$jobs\
+$python\
+$username\
+$hostname\
+$time\
+[](fg:prev_bg)\
+$line_break\
+[╰─](fg:frame) """
+
+[palettes.rainbow]
+frame = "#585858"
+base = "#303030"
+black = "#080808"
+white = "#d3d7cf"
+light = "#eeeeee"
+blue = "#3465a4"
+green = "#4e9a06"
+yellow = "#c4a000"
+red = "#cc0000"
+cyan = "#06989a"
+
+[fill]
+symbol = "─"
+style = "fg:frame"
+
+[os]
+disabled = false
+format = "[ $symbol ](fg:black bg:white)"
+
+[os.symbols]
+Arch = ""
+CachyOS = ""
+Debian = ""
+Linux = ""
+Macos = ""
+Ubuntu = ""
+Windows = ""
+
+[directory]
+format = "[](fg:prev_bg bg:blue)[ $path$read_only ](bold fg:light bg:blue)"
+truncation_length = 5
+truncate_to_repo = false
+truncation_symbol = "…/"
+read_only = " "
+
+[git_branch]
+format = "[](fg:prev_bg bg:green)[ $symbol$branch ](fg:black bg:green)"
+symbol = " "
+
+[git_status]
+format = "([](fg:prev_bg bg:yellow)[ $all_status$ahead_behind ](fg:black bg:yellow))"
+
+[status]
+disabled = false
+format = "[](fg:red bg:prev_bg)[ ✘ $status ](fg:light bg:red)"
+
+[cmd_duration]
+min_time = 3000
+format = "[](fg:yellow bg:prev_bg)[ $duration ](fg:black bg:yellow)"
+
+[jobs]
+format = "[](fg:cyan bg:prev_bg)[ $symbol$number ](fg:black bg:cyan)"
+symbol = " "
+
+[python]
+format = "([](fg:blue bg:prev_bg)[  $virtualenv ](fg:light bg:blue))"
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+# user@host appears only over SSH or as root, as before.
+[username]
+format = "[](fg:base bg:prev_bg)[ $user]($style)"
+style_user = "fg:yellow bg:base"
+style_root = "bold fg:red bg:base"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname ](fg:yellow bg:base)"
+
+[time]
+disabled = false
+format = "[](fg:white bg:prev_bg)[ $time  ](fg:black bg:white)"
+time_format = "%H:%M:%S"

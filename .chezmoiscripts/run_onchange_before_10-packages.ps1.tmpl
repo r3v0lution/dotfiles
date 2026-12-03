@@ -1,0 +1,44 @@
+{{ if eq .chezmoi.os "windows" -}}
+# Installs packages with winget. chezmoi re-runs this whenever the file changes.
+$packages = @(
+    'Git.Git'
+    'Microsoft.PowerShell'
+    'Microsoft.WindowsTerminal'
+    'Starship.Starship'
+    'Neovim.Neovim'
+    'eza-community.eza'
+    'sharkdp.bat'
+    'sharkdp.fd'
+    'BurntSushi.ripgrep.MSVC'
+    'junegunn.fzf'
+    'ajeetdsouza.zoxide'
+    'JesseDuffield.lazygit'
+    'OpenJS.NodeJS.LTS'
+    'Python.Python.3.13'
+    'BrechtSanders.WinLibs.POSIX.UCRT'    # C compiler for Neovim's parsers
+{{- if not .server }}
+    'DEVCOM.JetBrainsMonoNerdFont'
+{{- end }}
+)
+
+$failed = @()
+foreach ($id in $packages) {
+    winget list --id $id --exact --accept-source-agreements | Out-Null
+    if ($LASTEXITCODE -eq 0) { continue }
+    Write-Host "Installing $id"
+    winget install --id $id --exact --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) { $failed += $id }
+}
+
+# Pick up the new PATH entries without opening a new window.
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
+            [Environment]::GetEnvironmentVariable('Path', 'User')
+
+if (Get-Command npm -ErrorAction SilentlyContinue) { npm install -g tree-sitter-cli }
+
+if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+    pwsh -NoProfile -Command "foreach (`$m in 'posh-git','PSFzf') { if (-not (Get-Module -ListAvailable `$m)) { Install-Module `$m -Scope CurrentUser -Force } }"
+}
+
+if ($failed) { Write-Warning "winget could not install: $($failed -join ', ')" }
+{{ end -}}

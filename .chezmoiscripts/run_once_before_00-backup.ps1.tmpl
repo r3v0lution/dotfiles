@@ -1,0 +1,20 @@
+{{ if eq .chezmoi.os "windows" -}}
+# Move existing configs aside before chezmoi writes its own.
+$ErrorActionPreference = 'Stop'
+$backup = Join-Path $HOME ".dotfiles-backup\$(Get-Date -Format yyyyMMdd-HHmmss)"
+
+function Save-Old($path, $name) {
+    if (-not (Test-Path $path)) { return }
+    New-Item -ItemType Directory -Force $backup | Out-Null
+    Move-Item $path (Join-Path $backup $name)
+    Write-Host "Backed up $path to $backup\$name"
+}
+
+Save-Old "$HOME\.config\starship.toml" 'starship.toml'
+if (-not (Test-Path "$HOME\.config\nvim\lua\config\lazy.lua")) {
+    Save-Old "$HOME\.config\nvim" 'nvim-dotconfig'
+}
+$local = Join-Path $env:LOCALAPPDATA 'nvim'
+$item = Get-Item $local -ErrorAction SilentlyContinue
+if ($item -and -not $item.LinkType) { Save-Old $local 'nvim' }
+{{ end -}}
