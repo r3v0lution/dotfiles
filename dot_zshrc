@@ -71,4 +71,10 @@ if (( $+commands[starship] )); then
     add-zle-hook-widget line-finish _df_shrink_prompt
 fi
 
+# ----- Greeting: system summary on a new terminal (once per terminal, not in nested shells or Neovim) -----
+if [[ -o interactive && -t 1 && -z $NVIM && -z $DOTFILES_GREETED ]] && (( $+commands[fastfetch] )); then
+    export DOTFILES_GREETED=1
+    fastfetch
+fi
+
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

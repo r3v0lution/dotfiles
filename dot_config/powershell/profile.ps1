@@ -80,4 +80,10 @@ if (Test-Cmd starship) {
 # zoxide must come after the prompt is set up.
 if (Test-Cmd zoxide) { Invoke-Expression (& zoxide init powershell | Out-String) }
 
+# ----- Greeting: system summary on a new terminal (once per terminal, not in nested shells) -----
+if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsOutputRedirected -and -not $env:DOTFILES_GREETED -and (Test-Cmd fastfetch)) {
+    $env:DOTFILES_GREETED = '1'
+    fastfetch
+}
+
 if (Test-Path "$PSScriptRoot\local.ps1") { . "$PSScriptRoot\local.ps1" }
