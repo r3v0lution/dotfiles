@@ -1,4 +1,4 @@
-{{ if and (eq .chezmoi.os "windows") (not .server) -}}
+{{ if eq .chezmoi.os "windows" -}}
 # Sets JetBrainsMono Nerd Font as the default font in Windows Terminal. Safe to repeat.
 $face = 'JetBrainsMono Nerd Font'
 $candidates = @(

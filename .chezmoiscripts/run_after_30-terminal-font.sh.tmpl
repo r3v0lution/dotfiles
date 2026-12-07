@@ -1,4 +1,4 @@
-{{ if and (eq .chezmoi.os "linux") (not .server) -}}
+{{ if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
 # Sets the font for terminals that have their own font setting. Safe to repeat.
 font="JetBrainsMono Nerd Font"

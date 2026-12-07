@@ -5,6 +5,6 @@ README.md
 {{ else }}
 .config/powershell
 {{ end }}
-{{ if or .server (eq .chezmoi.os "windows") }}
+{{ if eq .chezmoi.os "windows" }}
 .config/fontconfig
 {{ end }}

@@ -11,8 +11,8 @@ export PATH="$HOME/.local/bin:$PATH"
 sudo pacman -S --needed --noconfirm \
     zsh git curl unzip base-devel \
     neovim tree-sitter-cli lazygit nodejs npm python \
-    starship eza bat ripgrep fd fzf zoxide fastfetch{{ if not .server }} \
-    ttf-jetbrains-mono-nerd{{ end }}
+    starship eza bat ripgrep fd fzf zoxide fastfetch \
+    ttf-jetbrains-mono-nerd
 
 {{ else if eq .chezmoi.osRelease.id "ubuntu" -}}
 # ---------- Ubuntu ----------
@@ -80,7 +80,7 @@ else
 fi
 "$HOME/.fzf/install" --bin
 ln -sf "$HOME/.fzf/bin/fzf" "$HOME/.local/bin/fzf"
-{{ if not .server }}
+
 # Nerd Font (needed for the prompt and editor icons)
 font_dir="$HOME/.local/share/fonts/JetBrainsMonoNerd"
 mkdir -p "$font_dir"
@@ -88,7 +88,7 @@ curl -fsSL -o "$tmp/font.tar.xz" \
     https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz
 tar -xJf "$tmp/font.tar.xz" -C "$font_dir"
 fc-cache -f
-{{ end }}
+
 {{ else -}}
 echo "No package list for {{ .chezmoi.osRelease.id }}; install the tools by hand." >&2
 {{ end -}}
