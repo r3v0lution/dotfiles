@@ -35,9 +35,14 @@ pass the full clone URL instead.
 
 ### Font
 
-Set your terminal's font to **JetBrainsMono Nerd Font** (Windows Terminal:
-Settings > Defaults > Appearance). Over SSH the font comes from the machine you are
-sitting at, so servers need none.
+The install sets **JetBrainsMono Nerd Font** as the default automatically in
+Windows Terminal, in GNOME, and in any Linux terminal that uses the system
+"monospace" font. If a terminal still shows boxes instead of icons, pick that font in
+its own settings (this includes the VS Code terminal and KDE's Konsole). Over SSH the
+font comes from the machine you are sitting at, so servers need none.
+
+A Windows Terminal profile that sets its own font keeps it. Your old
+`settings.json` is saved next to it as `settings.json.dotfiles-backup`.
 
 ### Neovim
 

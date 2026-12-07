@@ -1,0 +1,34 @@
+{{ if and (eq .chezmoi.os "windows") (not .server) -}}
+# Sets JetBrainsMono Nerd Font as the default font in Windows Terminal. Safe to repeat.
+$face = 'JetBrainsMono Nerd Font'
+$candidates = @(
+    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json"
+    "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"
+)
+
+foreach ($path in $candidates) {
+    if (-not (Test-Path $path)) { continue }
+    try {
+        # The file allows // comment lines; the JSON parser here does not.
+        $lines = Get-Content $path | Where-Object { $_.TrimStart() -notlike '//*' }
+        $json = ($lines -join "`n") | ConvertFrom-Json
+
+        if (-not $json.profiles.PSObject.Properties['defaults']) {
+            $json.profiles | Add-Member -NotePropertyName defaults -NotePropertyValue ([pscustomobject]@{})
+        }
+        $defaults = $json.profiles.defaults
+        if (-not $defaults.PSObject.Properties['font']) {
+            $defaults | Add-Member -NotePropertyName font -NotePropertyValue ([pscustomobject]@{})
+        }
+        if ($defaults.font.face -eq $face) { continue }
+
+        Copy-Item $path "$path.dotfiles-backup" -Force
+        $defaults.font | Add-Member -NotePropertyName face -NotePropertyValue $face -Force
+        $json | ConvertTo-Json -Depth 32 | Set-Content $path -Encoding utf8
+        Write-Host "Set the default font in $path (backup: settings.json.dotfiles-backup)"
+    } catch {
+        Write-Warning "Could not update $path : $($_.Exception.Message). Set the font by hand in Settings > Defaults > Appearance."
+    }
+}
+{{ end -}}

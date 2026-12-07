@@ -1,0 +1,14 @@
+{{ if and (eq .chezmoi.os "linux") (not .server) -}}
+#!/usr/bin/env bash
+# Sets the font for terminals that have their own font setting. Safe to repeat.
+font="JetBrainsMono Nerd Font"
+
+fc-cache -f >/dev/null 2>&1 || true
+
+# GNOME (Ubuntu desktop, GNOME Terminal, Console): the system monospace font.
+if command -v gsettings >/dev/null 2>&1 &&
+   gsettings list-schemas 2>/dev/null | grep -qx org.gnome.desktop.interface; then
+    gsettings set org.gnome.desktop.interface monospace-font-name "$font 11" 2>/dev/null ||
+        echo "Could not set the GNOME monospace font (no desktop session?). Skipping." >&2
+fi
+{{ end -}}
