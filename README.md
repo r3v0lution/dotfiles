@@ -76,6 +76,7 @@ Pushing needs GitHub access on that machine (an SSH key or `gh auth login`).
 | `dot_zshrc` | zsh config |
 | `dot_config/powershell/profile.ps1` | PowerShell profile |
 | `dot_config/starship.toml` | Prompt, shared by both shells |
+| `dot_config/fastfetch/config.jsonc` | The system summary shown in a new terminal |
 | `dot_config/nvim/` | LazyVim |
 | `.chezmoiscripts/` | Backup, package install and Windows linking |
 | `.chezmoiexternal.toml` | Oh My Zsh and zsh plugins |

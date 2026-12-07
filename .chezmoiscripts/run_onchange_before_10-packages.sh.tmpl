@@ -60,7 +60,7 @@ curl -fsSL -o "$tmp/lazygit.tar.gz" \
     "https://github.com/jesseduffield/lazygit/releases/download/v$lg_ver/lazygit_${lg_ver}_linux_$lg_arch.tar.gz"
 tar -xzf "$tmp/lazygit.tar.gz" -C "$HOME/.local/bin" lazygit
 
-# fastfetch: in Ubuntu's repositories from 24.04; older releases get the project's .deb.
+# fastfetch: not in Ubuntu 24.04's repositories, so fall back to the project's .deb.
 if ! command -v fastfetch >/dev/null && ! sudo apt-get install -y fastfetch; then
     case "$(uname -m)" in x86_64) ff_arch=amd64 ;; aarch64) ff_arch=aarch64 ;; esac
     curl -fsSL -o "$tmp/fastfetch.deb" \

@@ -14,6 +14,7 @@ save() {
 
 save "$HOME/.zshrc" zshrc
 save "$HOME/.config/starship.toml" starship.toml
+save "$HOME/.config/fastfetch/config.jsonc" fastfetch-config.jsonc
 
 # A Neovim folder without LazyVim in it (including old stow links) would clash.
 if [ ! -f "$HOME/.config/nvim/lua/config/lazy.lua" ]; then
