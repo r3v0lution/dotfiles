@@ -1,21 +1,32 @@
 {{ if eq .chezmoi.os "windows" -}}
-# Move existing configs aside before chezmoi writes its own.
+# Copy existing configs aside before chezmoi writes its own.
+# chezmoi overwrites plain files, so a failed install never leaves you without a config.
 $ErrorActionPreference = 'Stop'
 $backup = Join-Path $HOME ".dotfiles-backup\$(Get-Date -Format yyyyMMdd-HHmmss)"
 
-function Save-Old($path, $name) {
-    if (-not (Test-Path $path)) { return }
+function Save-Old($path, $name, [switch]$Remove) {
+    $item = Get-Item $path -Force -ErrorAction SilentlyContinue
+    if (-not $item) { return }
     New-Item -ItemType Directory -Force $backup | Out-Null
-    Move-Item $path (Join-Path $backup $name)
+    Copy-Item $path (Join-Path $backup $name) -Recurse -Force
     Write-Host "Backed up $path to $backup\$name"
+    if ($item.LinkType) {
+        # Remove only the link itself, never what it points to.
+        if ($item.PSIsContainer) { [System.IO.Directory]::Delete($item.FullName) } else { $item.Delete() }
+    } elseif ($Remove) {
+        Remove-Item $path -Recurse -Force
+    }
 }
 
 Save-Old "$HOME\.config\starship.toml" 'starship.toml'
 Save-Old "$HOME\.config\fastfetch\config.jsonc" 'fastfetch-config.jsonc'
+
+# An old Neovim config (init.vim) next to the new init.lua stops Neovim from starting,
+# so those folders are removed once they have been copied.
 if (-not (Test-Path "$HOME\.config\nvim\lua\config\lazy.lua")) {
-    Save-Old "$HOME\.config\nvim" 'nvim-dotconfig'
+    Save-Old "$HOME\.config\nvim" 'nvim-dotconfig' -Remove
 }
 $local = Join-Path $env:LOCALAPPDATA 'nvim'
 $item = Get-Item $local -ErrorAction SilentlyContinue
-if ($item -and -not $item.LinkType) { Save-Old $local 'nvim' }
+if ($item -and -not $item.LinkType) { Save-Old $local 'nvim' -Remove }
 {{ end -}}

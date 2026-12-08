@@ -1,6 +1,7 @@
 {{ if ne .chezmoi.os "windows" -}}
 #!/usr/bin/env bash
-# Move existing configs aside before chezmoi writes its own.
+# Copy existing configs aside before chezmoi writes its own.
+# chezmoi overwrites plain files, so a failed install never leaves you without a config.
 set -euo pipefail
 
 backup="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
@@ -8,16 +9,20 @@ backup="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 save() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     mkdir -p "$backup"
-    mv "$1" "$backup/$2"
+    cp -aL "$1" "$backup/$2" 2>/dev/null || cp -a "$1" "$backup/$2"
     echo "Backed up $1 to $backup/$2"
+    # A symlink (for example from GNU stow) would make chezmoi write into the old repo.
+    if [ -L "$1" ]; then rm "$1"; fi
 }
 
 save "$HOME/.zshrc" zshrc
 save "$HOME/.config/starship.toml" starship.toml
 save "$HOME/.config/fastfetch/config.jsonc" fastfetch-config.jsonc
 
-# A Neovim folder without LazyVim in it (including old stow links) would clash.
+# An old Neovim config (init.vim) next to the new init.lua stops Neovim from starting,
+# so that folder is removed once it has been copied.
 if [ ! -f "$HOME/.config/nvim/lua/config/lazy.lua" ]; then
     save "$HOME/.config/nvim" nvim
+    if [ -d "$HOME/.config/nvim" ] && [ -e "$backup/nvim" ]; then rm -rf "$HOME/.config/nvim"; fi
 fi
 {{ end -}}

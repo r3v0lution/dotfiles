@@ -81,4 +81,4 @@ Pushing needs GitHub access on that machine (an SSH key or `gh auth login`).
 | `.chezmoiscripts/` | Backup, package install and Windows linking |
 | `.chezmoiexternal.toml` | Oh My Zsh and zsh plugins |
 
-Replaced configs are moved to `~/.dotfiles-backup/` on first run.
+Existing configs are copied to `~/.dotfiles-backup/` on first run, before chezmoi replaces them.

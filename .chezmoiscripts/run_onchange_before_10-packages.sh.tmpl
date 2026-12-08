@@ -7,8 +7,9 @@ export PATH="$HOME/.local/bin:$PATH"
 
 {{ if or (eq .chezmoi.osRelease.id "cachyos") (eq .chezmoi.osRelease.id "arch") -}}
 # ---------- CachyOS / Arch ----------
-# If this fails with 404s, run "sudo pacman -Syu" first, then "chezmoi apply".
-sudo pacman -S --needed --noconfirm \
+# -Syu updates the whole system first: Arch does not support installing from stale
+# package lists (the downloads fail with 404s). A new kernel needs a reboot afterwards.
+sudo pacman -Syu --needed --noconfirm \
     zsh git curl unzip base-devel \
     neovim tree-sitter-cli lazygit nodejs npm python \
     starship eza bat ripgrep fd fzf zoxide fastfetch \
