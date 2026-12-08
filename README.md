@@ -38,7 +38,9 @@ pass the full clone URL instead.
 The install sets **JetBrainsMono Nerd Font** as the default automatically in
 Windows Terminal, in GNOME, and in any Linux terminal that uses the system
 "monospace" font. If a terminal still shows boxes instead of icons, pick that font in
-its own settings (this includes the VS Code terminal and KDE's Konsole). Over SSH the
+its own settings (this includes the VS Code terminal). On KDE the install also creates
+a **Dotfiles** profile in Konsole with this font and makes it the default; restart
+Konsole to see it. Over SSH the
 terminal you are sitting at draws the icons, so that machine needs the font too.
 
 A Windows Terminal profile that sets its own font keeps it. Your old
@@ -77,6 +79,7 @@ Pushing needs GitHub access on that machine (an SSH key or `gh auth login`).
 | `dot_config/powershell/profile.ps1` | PowerShell profile |
 | `dot_config/starship.toml` | Prompt, shared by both shells |
 | `dot_config/fastfetch/config.jsonc` | The system summary shown in a new terminal |
+| `dot_local/share/konsole/` | Konsole profile with the font (only where Konsole is installed) |
 | `dot_config/nvim/` | LazyVim |
 | `.chezmoiscripts/` | Backup, package install and Windows linking |
 | `.chezmoiexternal.toml` | Oh My Zsh and zsh plugins |

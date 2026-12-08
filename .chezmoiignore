@@ -8,3 +8,6 @@ README.md
 {{ if eq .chezmoi.os "windows" }}
 .config/fontconfig
 {{ end }}
+{{ if not (lookPath "konsole") }}
+.local/share/konsole
+{{ end }}

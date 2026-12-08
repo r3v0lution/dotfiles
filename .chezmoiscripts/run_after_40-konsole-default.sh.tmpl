@@ -1,0 +1,10 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# Makes the "Dotfiles" profile Konsole's default. Safe to repeat; does nothing without Konsole.
+command -v konsole >/dev/null 2>&1 || exit 0
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+[ -n "$kwrite" ] || exit 0
+
+"$kwrite" --file konsolerc --group "Desktop Entry" --key DefaultProfile Dotfiles.profile
+echo "Konsole's default profile is now Dotfiles (applies to new Konsole windows)."
+{{ end -}}
