@@ -38,7 +38,8 @@
     {
       "type": "disk",
       "key": "└ └\udb80\udeca ",
-      "keyColor": "green"
+      "keyColor": "green",
+      "hideFolders": "/efi:/boot:/boot/*:/usr/src/*"
     },
     {
       "type": "custom",
